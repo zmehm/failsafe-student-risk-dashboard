@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAILSAFE // Faculty Early Warning Dashboard</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-layout">
+        <nav class="sidebar">
+            <div class="logo">FAILSAFE</div>
+            <ul class="nav-links">
+                <li>
+                    <button id="navSingle" class="nav-btn active">
+                        <span class="icon">👤</span> Single Evaluation
+                    </button>
+                </li>
+                <li>
+                    <button id="navBatch" class="nav-btn">
+                        <span class="icon">📊</span> Batch & Trends
+                    </button>
+                </li>
+            </ul>
+        </nav>
+
+        <main class="main-content">
+            
+            <div id="singleView" class="view-panel active">
+                <div class="split-grid">
+                    <section class="card form-section">
+                        <h2>Evaluate Individual Student</h2>
+                        <form id="studentForm">
+                            <div class="form-group">
+                                <label for="name">Student Name</label>
+                                <input type="text" id="name" required placeholder="Zeeshan Mehmood">
+                            </div>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="g1">G1 Grade (0-20)</label>
+                                    <input type="number" id="g1" min="0" max="20" step="0.1" required value="12">
+                                </div>
+                                <div class="form-group">
+                                    <label for="g2">G2 Grade (0-20)</label>
+                                    <input type="number" id="g2" min="0" max="20" step="0.1" required value="10">
+                                </div>
+                                <div class="form-group">
+                                    <label for="absences">Absences (0-93)</label>
+                                    <input type="number" id="absences" min="0" max="93" required value="4">
+                                </div>
+                                <div class="form-group">
+                                    <label for="walc">Study Time (Hours/Week)</label>
+                                    <select id="walc" class="form-select">
+                                        <option value="5">> 10 Hours</option>
+                                        <option value="4">5 - 10 Hours</option>
+                                        <option value="3">2 - 5 Hours</option>
+                                        <option value="2" selected>1 - 2 Hours</option>
+                                        <option value="1">< 1 Hour</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn-primary">Performance Analysis</button>
+                        </form>
+                    </section>
+
+                    <section class="results-section" id="resultsSection" style="display: none;">
+                        <div class="card metrics-card">
+                            <h2>Evaluation Summary</h2>
+                            <div class="metric-block"><span class="metric-label">Target Name:</span><span id="resName" class="metric-val">-</span></div>
+                            <div class="metric-block"><span class="metric-label">Predicted Final Grade (G3):</span><span id="resG3" class="metric-val">-</span></div>
+                            <div class="metric-block"><span class="metric-label">Status Risk Flag:</span><span id="resStatus" class="badge">-</span></div>
+                        </div>
+
+                        <div class="card xai-card">
+                            <h2>Risk Indicator factors</h2>
+                            <div id="shapBars" class="shap-container"></div>
+                        </div>
+
+                        <div class="card intervention-card">
+                            <h2>Targeted Intervention Plan</h2>
+                            <ul id="interventionList" class="intervention-list"></ul>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <div id="batchView" class="view-panel">
+                <div class="split-grid-top">
+                    <section class="card batch-section">
+                        <h2>Batch Analysis</h2>
+                        <p class="subtitle">Upload a batch CSV file to feed the tracking registry.</p>
+                        <div class="file-upload-wrapper">
+                            <input type="file" id="csvFile" accept=".csv">
+                            <button id="btnUpload" class="btn-secondary">Analyze Whole Batch</button>
+                        </div>
+                    </section>
+
+                    <section class="card chart-card" id="batchVisuals" style="display: none;">
+                        <h2>Batch Risk Breakdown & Trajectory Trends</h2>
+                        <div class="charts-row">
+                            <div class="chart-box"><canvas id="riskDistributionChart"></canvas></div>
+                            <div class="chart-box"><canvas id="semesterTrendChart"></canvas></div>
+                        </div>
+                        <div id="batchSummaryText" class="batch-summary-text"></div>
+                    </section>
+                </div>
+
+                <section class="card roster-section" style="margin-top: 2rem;">
+                    <h2>Semester Performance & Intervention Tracker</h2>
+                    <p class="subtitle">HOD / Faculty Master Roster. Monitor academic improvements and deploy actions directly.</p>
+                    <div class="table-responsive">
+                        <table class="roster-table">
+                            <thead>
+                                <tr>
+                                    <th>Student Name</th>
+                                    <th>G1</th>
+                                    <th>G2</th>
+                                    <th>Predicted Final (G3)</th>
+                                    <th>Risk Status</th>
+                                    <th>Intervention Actions</th>
+                                    <th>Tracking Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rosterBody">
+                                <tr>
+                                    <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">No data registered in tracking registry system yet.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+        </main>
+    </div>
+    <script src="/app.js"></script>
+</body>
+</html>
